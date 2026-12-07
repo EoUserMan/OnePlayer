@@ -1,0 +1,36 @@
+
+name: Build OnePlayer
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Instalar .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Compilar OnePlayer
+        run: dotnet build OnePlayer.csproj --configuration Release --verbosity minimal
+
+      - name: Salvar DLL compilada
+        uses: actions/upload-artifact@v4
+        with:
+          name: OnePlayer-experimental
+          path: bin/Release/net10.0/OnePlayer.dll
+          if-no-files-found: error
+          retention-days: 14
+          
