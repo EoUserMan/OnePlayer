@@ -1,0 +1,136 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>OnePlayer</AssemblyName>
+    <RootNamespace>OnePlayer</RootNamespace>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <DebugType>portable</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="0Harmony"><HintPath>refs/runtime/0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Core"><HintPath>refs/runtime/BepInEx.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.Common"><HintPath>refs/runtime/BepInEx.Unity.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP"><HintPath>refs/runtime/BepInEx.Unity.IL2CPP.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Common"><HintPath>refs/runtime/Il2CppInterop.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.HarmonySupport"><HintPath>refs/runtime/Il2CppInterop.HarmonySupport.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppInterop.Runtime"><HintPath>refs/runtime/Il2CppInterop.Runtime.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AddressablesPlayAssetDelivery"><HintPath>refs/interop/AddressablesPlayAssetDelivery.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="AmongUsCaching"><HintPath>refs/interop/AmongUsCaching.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp-firstpass"><HintPath>refs/interop/Assembly-CSharp-firstpass.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp"><HintPath>refs/interop/Assembly-CSharp.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="CsvHelper"><HintPath>refs/interop/CsvHelper.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Hazel"><HintPath>refs/interop/Hazel.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppMono.Security"><HintPath>refs/interop/Il2CppMono.Security.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem.Configuration"><HintPath>refs/interop/Il2CppSystem.Configuration.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem.Core"><HintPath>refs/interop/Il2CppSystem.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem.Data"><HintPath>refs/interop/Il2CppSystem.Data.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem.Drawing"><HintPath>refs/interop/Il2CppSystem.Drawing.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem.Net.Http"><HintPath>refs/interop/Il2CppSystem.Net.Http.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem.Numerics"><HintPath>refs/interop/Il2CppSystem.Numerics.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem.Runtime.Serialization"><HintPath>refs/interop/Il2CppSystem.Runtime.Serialization.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem.Xml.Linq"><HintPath>refs/interop/Il2CppSystem.Xml.Linq.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem.Xml"><HintPath>refs/interop/Il2CppSystem.Xml.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2CppSystem"><HintPath>refs/interop/Il2CppSystem.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Il2Cppmscorlib"><HintPath>refs/interop/Il2Cppmscorlib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Newtonsoft.Json"><HintPath>refs/interop/Newtonsoft.Json.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Purchasing.Common"><HintPath>refs/interop/Purchasing.Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="QRCoder"><HintPath>refs/interop/QRCoder.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Rewired_Android"><HintPath>refs/interop/Rewired_Android.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Rewired_Core"><HintPath>refs/interop/Rewired_Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Addressables"><HintPath>refs/interop/Unity.Addressables.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.LevelPlay"><HintPath>refs/interop/Unity.LevelPlay.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.MemoryProfiler"><HintPath>refs/interop/Unity.MemoryProfiler.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.ProBuilder"><HintPath>refs/interop/Unity.ProBuilder.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.ResourceManager"><HintPath>refs/interop/Unity.ResourceManager.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Services.Core.Configuration"><HintPath>refs/interop/Unity.Services.Core.Configuration.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Services.Core.Device"><HintPath>refs/interop/Unity.Services.Core.Device.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Services.Core.Environments.Internal"><HintPath>refs/interop/Unity.Services.Core.Environments.Internal.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Services.Core.Internal"><HintPath>refs/interop/Unity.Services.Core.Internal.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Services.Core.Registration"><HintPath>refs/interop/Unity.Services.Core.Registration.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Services.Core.Scheduler"><HintPath>refs/interop/Unity.Services.Core.Scheduler.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Services.Core.Telemetry"><HintPath>refs/interop/Unity.Services.Core.Telemetry.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Services.Core.Threading"><HintPath>refs/interop/Unity.Services.Core.Threading.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.Services.Core"><HintPath>refs/interop/Unity.Services.Core.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Unity.TextMeshPro"><HintPath>refs/interop/Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AIModule"><HintPath>refs/interop/UnityEngine.AIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AccessibilityModule"><HintPath>refs/interop/UnityEngine.AccessibilityModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AndroidJNIModule"><HintPath>refs/interop/UnityEngine.AndroidJNIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AnimationModule"><HintPath>refs/interop/UnityEngine.AnimationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AssetBundleModule"><HintPath>refs/interop/UnityEngine.AssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.AudioModule"><HintPath>refs/interop/UnityEngine.AudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ClothModule"><HintPath>refs/interop/UnityEngine.ClothModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ClusterInputModule"><HintPath>refs/interop/UnityEngine.ClusterInputModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ClusterRendererModule"><HintPath>refs/interop/UnityEngine.ClusterRendererModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ContentLoadModule"><HintPath>refs/interop/UnityEngine.ContentLoadModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CoreModule"><HintPath>refs/interop/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.CrashReportingModule"><HintPath>refs/interop/UnityEngine.CrashReportingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.DSPGraphModule"><HintPath>refs/interop/UnityEngine.DSPGraphModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.DirectorModule"><HintPath>refs/interop/UnityEngine.DirectorModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.GIModule"><HintPath>refs/interop/UnityEngine.GIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.GameCenterModule"><HintPath>refs/interop/UnityEngine.GameCenterModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.GridModule"><HintPath>refs/interop/UnityEngine.GridModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.HotReloadModule"><HintPath>refs/interop/UnityEngine.HotReloadModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.IMGUIModule"><HintPath>refs/interop/UnityEngine.IMGUIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ImageConversionModule"><HintPath>refs/interop/UnityEngine.ImageConversionModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputLegacyModule"><HintPath>refs/interop/UnityEngine.InputLegacyModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.InputModule"><HintPath>refs/interop/UnityEngine.InputModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.JSONSerializeModule"><HintPath>refs/interop/UnityEngine.JSONSerializeModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.LocalizationModule"><HintPath>refs/interop/UnityEngine.LocalizationModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ParticleSystemModule"><HintPath>refs/interop/UnityEngine.ParticleSystemModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PerformanceReportingModule"><HintPath>refs/interop/UnityEngine.PerformanceReportingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Physics2DModule"><HintPath>refs/interop/UnityEngine.Physics2DModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PhysicsModule"><HintPath>refs/interop/UnityEngine.PhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ProfilerModule"><HintPath>refs/interop/UnityEngine.ProfilerModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.PropertiesModule"><HintPath>refs/interop/UnityEngine.PropertiesModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Purchasing.AppleCore"><HintPath>refs/interop/UnityEngine.Purchasing.AppleCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Purchasing.AppleMacosStub"><HintPath>refs/interop/UnityEngine.Purchasing.AppleMacosStub.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Purchasing.AppleStub"><HintPath>refs/interop/UnityEngine.Purchasing.AppleStub.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Purchasing.Security"><HintPath>refs/interop/UnityEngine.Purchasing.Security.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Purchasing.SecurityCore"><HintPath>refs/interop/UnityEngine.Purchasing.SecurityCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Purchasing.Stores"><HintPath>refs/interop/UnityEngine.Purchasing.Stores.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Purchasing.WinRTCore"><HintPath>refs/interop/UnityEngine.Purchasing.WinRTCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Purchasing.WinRTStub"><HintPath>refs/interop/UnityEngine.Purchasing.WinRTStub.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.Purchasing"><HintPath>refs/interop/UnityEngine.Purchasing.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule"><HintPath>refs/interop/UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.ScreenCaptureModule"><HintPath>refs/interop/UnityEngine.ScreenCaptureModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SharedInternalsModule"><HintPath>refs/interop/UnityEngine.SharedInternalsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SpriteMaskModule"><HintPath>refs/interop/UnityEngine.SpriteMaskModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SpriteShapeModule"><HintPath>refs/interop/UnityEngine.SpriteShapeModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.StreamingModule"><HintPath>refs/interop/UnityEngine.StreamingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SubstanceModule"><HintPath>refs/interop/UnityEngine.SubstanceModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.SubsystemsModule"><HintPath>refs/interop/UnityEngine.SubsystemsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TLSModule"><HintPath>refs/interop/UnityEngine.TLSModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TerrainModule"><HintPath>refs/interop/UnityEngine.TerrainModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TerrainPhysicsModule"><HintPath>refs/interop/UnityEngine.TerrainPhysicsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextCoreFontEngineModule"><HintPath>refs/interop/UnityEngine.TextCoreFontEngineModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextCoreTextEngineModule"><HintPath>refs/interop/UnityEngine.TextCoreTextEngineModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TextRenderingModule"><HintPath>refs/interop/UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.TilemapModule"><HintPath>refs/interop/UnityEngine.TilemapModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UI"><HintPath>refs/interop/UnityEngine.UI.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIElementsModule"><HintPath>refs/interop/UnityEngine.UIElementsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UIModule"><HintPath>refs/interop/UnityEngine.UIModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UmbraModule"><HintPath>refs/interop/UnityEngine.UmbraModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityAnalyticsCommonModule"><HintPath>refs/interop/UnityEngine.UnityAnalyticsCommonModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityAnalyticsModule"><HintPath>refs/interop/UnityEngine.UnityAnalyticsModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityConnectModule"><HintPath>refs/interop/UnityEngine.UnityConnectModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityCurlModule"><HintPath>refs/interop/UnityEngine.UnityCurlModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityTestProtocolModule"><HintPath>refs/interop/UnityEngine.UnityTestProtocolModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityWebRequestAssetBundleModule"><HintPath>refs/interop/UnityEngine.UnityWebRequestAssetBundleModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityWebRequestAudioModule"><HintPath>refs/interop/UnityEngine.UnityWebRequestAudioModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityWebRequestModule"><HintPath>refs/interop/UnityEngine.UnityWebRequestModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityWebRequestTextureModule"><HintPath>refs/interop/UnityEngine.UnityWebRequestTextureModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.UnityWebRequestWWWModule"><HintPath>refs/interop/UnityEngine.UnityWebRequestWWWModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VFXModule"><HintPath>refs/interop/UnityEngine.VFXModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VRModule"><HintPath>refs/interop/UnityEngine.VRModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VehiclesModule"><HintPath>refs/interop/UnityEngine.VehiclesModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VideoModule"><HintPath>refs/interop/UnityEngine.VideoModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.VirtualTexturingModule"><HintPath>refs/interop/UnityEngine.VirtualTexturingModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.WindModule"><HintPath>refs/interop/UnityEngine.WindModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine.XRModule"><HintPath>refs/interop/UnityEngine.XRModule.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="UnityEngine"><HintPath>refs/interop/UnityEngine.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="__Generated"><HintPath>refs/interop/__Generated.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

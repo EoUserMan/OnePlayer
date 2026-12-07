@@ -1,0 +1,37 @@
+OnePlayer 0.1.0-experimental — source/build package
+
+IMPORTANT: This is NOT a compiled DLL. This environment has no .NET SDK/C# compiler,
+so a valid managed plugin binary could not be produced here.
+
+The source targets BepInEx 6 IL2CPP and uses Harmony runtime patches:
+- GameStartManager.Update: sets MinPlayers to 1.
+- Concrete GameManager.CheckEndCriteria overrides: skips the normal criteria
+  evaluation only when the local client is host, the game is started, and the
+  current player-control collection contains exactly one player.
+
+Build requirements:
+- .NET 10 SDK (matching the runtime family shown in the supplied EriMods APK)
+- Build against the exact runtime assemblies installed by the user's current EriMods.
+
+Build command from this folder:
+  dotnet build OnePlayer.csproj -c Release
+
+Expected output:
+  bin/Release/net10.0/OnePlayer.dll
+
+Install for testing:
+1. Back up the BepInEx folder.
+2. Copy OnePlayer.dll to BepInEx/plugins.
+3. Start Among Us and inspect BepInEx/LogOutput.log for "OnePlayer loaded".
+4. Test only in a private lobby. Remove the DLL if the game crashes or behaves oddly.
+
+Compatibility caveat:
+- The BepInEx/Interop references in refs/interop came from the user's current
+  BepInEx.zip (Among Us 2026.12.1, according to its log).
+- The BepInEx/Il2CppInterop/Harmony runtime references in refs/runtime came from
+  the older EriMods-Celular-v1.19.0.apk. They may not match the installed runtime.
+  Replace them with the corresponding DLLs from the current EriMods installation
+  if their versions differ before compiling.
+- The game may use other end-game paths besides CheckEndCriteria. This experiment
+  does not claim to cover every possible solo-match termination path.
+- This is intended for private/local testing, not public matchmaking.
