@@ -18,15 +18,28 @@ jobs:
       - name: Baixar código
         uses: actions/checkout@v4
 
+      - name: Extrair bibliotecas
+        run: |
+          unzip -o OnePlayer-refs.zip -d .
+          test -f refs/runtime/BepInEx.Core.dll
+          test -f refs/runtime/0Harmony.dll
+          test -f refs/interop/Assembly-CSharp.dll
+
       - name: Instalar .NET SDK
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
+      - name: Verificar arquivos
+        run: |
+          ls -la
+          ls refs/runtime
+          ls refs/interop
+
       - name: Compilar OnePlayer
         run: dotnet build OnePlayer.csproj --configuration Release --verbosity minimal
 
-      - name: Salvar DLL compilada
+      - name: Publicar DLL
         uses: actions/upload-artifact@v4
         with:
           name: OnePlayer-experimental
