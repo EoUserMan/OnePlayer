@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using System.Reflection;
 using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Unity.IL2CPP;
 using HarmonyLib;
 
@@ -10,14 +11,20 @@ using HarmonyLib;
 public sealed class OnePlayerPlugin : BasePlugin
 {
     public const string PluginGuid = "com.chatgpt.oneplayer";
-    public const string PluginName = "OnePlayer";
-    public const string PluginVersion = "0.3.0-experimental";
+    public const string PluginName = "OnePlayer: Unlimited";
+    public const string PluginVersion = "0.1.0-experimental";
 
     private Harmony _harmony;
     private static OnePlayerPlugin _plugin;
 
+    private static ConfigEntry<int> MaxPlayers;
+    private static ConfigEntry<int> Impostors;
+    private static ConfigEntry<float> KillCooldown;
+    private static ConfigEntry<float> PlayerSpeed;
+    private static ConfigEntry<int> DiscussionTime;
+    private static ConfigEntry<int> VotingTime;
+
     private static bool _loggedSoloSuppression;
-    private static bool _loggedExileRelease;
     private static bool _allowEndCriteriaAfterSoloExile;
 
     public override void Load()
@@ -25,31 +32,66 @@ public sealed class OnePlayerPlugin : BasePlugin
         _plugin = this;
         _harmony = new Harmony(PluginGuid);
 
-        int patchedLobby = PatchLobbyMinimum();
-        int patchedEndChecks = PatchEndCriteriaMethods();
-        int patchedExile = PatchExileWrapUp();
+        LoadConfiguration();
+
+        int lobby = PatchLobbyMinimum();
+        int endChecks = PatchEndCriteriaMethods();
+        int exile = PatchExileWrapUp();
+        int options = PatchGameOptions();
 
         Log.LogInfo(
-            $"OnePlayer {PluginVersion} loaded. " +
-            $"Lobby patches: {patchedLobby}; " +
-            $"end-criteria patches: {patchedEndChecks}; " +
-            $"exile patches: {patchedExile}. Private testing only.");
+            $"OnePlayer: Unlimited {PluginVersion} loaded. " +
+            $"Lobby: {lobby}; End checks: {endChecks}; " +
+            $"Exile: {exile}; Options: {options}.");
 
-        if (patchedEndChecks == 0)
-            Log.LogWarning("No CheckEndCriteria method was patched.");
+        Log.LogInfo("Configuration loaded from BepInEx config.");
+    }
 
-        if (patchedExile == 0)
-            Log.LogWarning("ExileController.WrapUp was not patched. Exile release is inactive.");
+    private void LoadConfiguration()
+    {
+        MaxPlayers = Config.Bind(
+            "Unlimited",
+            "MaxPlayers",
+            15,
+            "Desired lobby player count.");
+
+        Impostors = Config.Bind(
+            "Unlimited",
+            "Impostors",
+            3,
+            "Desired impostor count.");
+
+        KillCooldown = Config.Bind(
+            "Gameplay",
+            "KillCooldown",
+            30f,
+            "Desired kill cooldown in seconds.");
+
+        PlayerSpeed = Config.Bind(
+            "Gameplay",
+            "PlayerSpeed",
+            1f,
+            "Desired player speed multiplier.");
+
+        DiscussionTime = Config.Bind(
+            "Gameplay",
+            "DiscussionTime",
+            15,
+            "Desired discussion time in seconds.");
+
+        VotingTime = Config.Bind(
+            "Gameplay",
+            "VotingTime",
+            120,
+            "Desired voting time in seconds.");
     }
 
     private int PatchLobbyMinimum()
     {
-        var startManager = AccessTools.TypeByName("GameStartManager");
-        var update = startManager == null
-            ? null
-            : AccessTools.Method(startManager, "Update");
+        var type = AccessTools.TypeByName("GameStartManager");
+        var method = type == null ? null : AccessTools.Method(type, "Update");
 
-        if (update == null)
+        if (method == null)
         {
             Log.LogWarning("GameStartManager.Update not found.");
             return 0;
@@ -62,15 +104,14 @@ public sealed class OnePlayerPlugin : BasePlugin
                 nameof(LobbyUpdatePrefix));
 
             _harmony.Patch(
-                update,
+                method,
                 prefix: new HarmonyMethod(prefix));
 
-            Log.LogInfo("Patched GameStartManager.Update.");
             return 1;
         }
         catch (Exception ex)
         {
-            Log.LogError($"Could not patch lobby update: {ex}");
+            Log.LogError($"Lobby patch failed: {ex}");
             return 0;
         }
     }
@@ -78,18 +119,15 @@ public sealed class OnePlayerPlugin : BasePlugin
     private int PatchEndCriteriaMethods()
     {
         int count = 0;
-
         var gameManager = AccessTools.TypeByName("GameManager");
+
         var prefix = AccessTools.Method(
             typeof(OnePlayerPlugin),
             nameof(CheckEndCriteriaPrefix));
 
         foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
         {
-            if (!string.Equals(
-                assembly.GetName().Name,
-                "Assembly-CSharp",
-                StringComparison.Ordinal))
+            if (assembly.GetName().Name != "Assembly-CSharp")
                 continue;
 
             Type[] types;
@@ -102,10 +140,8 @@ public sealed class OnePlayerPlugin : BasePlugin
             {
                 types = ex.Types.Where(t => t != null).ToArray();
             }
-            catch (Exception ex)
+            catch
             {
-                Log.LogWarning(
-                    $"Could not enumerate assembly: {ex.GetType().Name}");
                 continue;
             }
 
@@ -132,13 +168,9 @@ public sealed class OnePlayerPlugin : BasePlugin
 
                 foreach (var method in methods)
                 {
-                    if (!string.Equals(
-                        method.Name,
-                        "CheckEndCriteria",
-                        StringComparison.Ordinal))
-                        continue;
-
-                    if (method.IsAbstract || method.ContainsGenericParameters)
+                    if (method.Name != "CheckEndCriteria" ||
+                        method.IsAbstract ||
+                        method.ContainsGenericParameters)
                         continue;
 
                     bool relevant =
@@ -161,15 +193,11 @@ public sealed class OnePlayerPlugin : BasePlugin
                             prefix: new HarmonyMethod(prefix));
 
                         count++;
-
-                        Log.LogInfo(
-                            $"Patched end criteria: {type.FullName}.{method.Name}");
                     }
                     catch (Exception ex)
                     {
                         Log.LogWarning(
-                            $"Could not patch {type.FullName}.{method.Name}: " +
-                            $"{ex.GetType().Name}: {ex.Message}");
+                            $"Could not patch {type.FullName}: {ex.Message}");
                     }
                 }
             }
@@ -180,13 +208,10 @@ public sealed class OnePlayerPlugin : BasePlugin
 
     private int PatchExileWrapUp()
     {
-        var exileType = AccessTools.TypeByName("ExileController");
+        var type = AccessTools.TypeByName("ExileController");
+        var method = type == null ? null : AccessTools.Method(type, "WrapUp");
 
-        var wrapUp = exileType == null
-            ? null
-            : AccessTools.Method(exileType, "WrapUp");
-
-        if (wrapUp == null)
+        if (method == null)
         {
             Log.LogWarning("ExileController.WrapUp not found.");
             return 0;
@@ -199,107 +224,198 @@ public sealed class OnePlayerPlugin : BasePlugin
                 nameof(ExileWrapUpPostfix));
 
             _harmony.Patch(
-                wrapUp,
+                method,
                 postfix: new HarmonyMethod(postfix));
 
-            Log.LogInfo("Patched ExileController.WrapUp.");
             return 1;
         }
         catch (Exception ex)
         {
-            Log.LogError($"Could not patch ExileController.WrapUp: {ex}");
+            Log.LogError($"Exile patch failed: {ex}");
             return 0;
         }
+    }
+
+    private int PatchGameOptions()
+    {
+        int count = 0;
+        var manager = AccessTools.TypeByName("GameOptionsManager");
+
+        if (manager == null)
+        {
+            Log.LogWarning("GameOptionsManager not found.");
+            return 0;
+        }
+
+        try
+        {
+            var property = AccessTools.Property(
+                manager,
+                "CurrentGameOptions");
+
+            var setter = property?.GetSetMethod(true);
+
+            if (setter != null)
+            {
+                var postfix = AccessTools.Method(
+                    typeof(OnePlayerPlugin),
+                    nameof(OptionsSetterPostfix));
+
+                _harmony.Patch(
+                    setter,
+                    postfix: new HarmonyMethod(postfix));
+
+                count++;
+                Log.LogInfo("Patched CurrentGameOptions setter.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.LogWarning($"Could not patch options setter: {ex.Message}");
+        }
+
+        try
+        {
+            var method = AccessTools.Method(manager, "SetGameOptions");
+
+            if (method != null)
+            {
+                var postfix = AccessTools.Method(
+                    typeof(OnePlayerPlugin),
+                    nameof(OptionsSetterPostfix));
+
+                _harmony.Patch(
+                    method,
+                    postfix: new HarmonyMethod(postfix));
+
+                count++;
+                Log.LogInfo("Patched SetGameOptions.");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.LogWarning($"Could not patch SetGameOptions: {ex.Message}");
+        }
+
+        return count;
+    }
+
+    private static void OptionsSetterPostfix(object __0)
+    {
+        if (__0 == null)
+            return;
+
+        ApplyConfiguredOptions(__0);
+    }
+
+    private static void ApplyConfiguredOptions(object options)
+    {
+        SetMember(options, "MaxPlayers", MaxPlayers.Value);
+        SetMember(options, "NumImpostors", Impostors.Value);
+        SetMember(options, "KillCooldown", KillCooldown.Value);
+        SetMember(options, "PlayerSpeedMod", PlayerSpeed.Value);
+        SetMember(options, "DiscussionTime", DiscussionTime.Value);
+        SetMember(options, "VotingTime", VotingTime.Value);
+    }
+
+    private static bool SetMember(object target, string name, object value)
+    {
+        try
+        {
+            Type type = target.GetType();
+
+            var property = AccessTools.Property(type, name);
+
+            if (property != null && property.CanWrite)
+            {
+                object converted = Convert.ChangeType(
+                    value,
+                    Nullable.GetUnderlyingType(property.PropertyType)
+                    ?? property.PropertyType);
+
+                property.SetValue(target, converted);
+                return true;
+            }
+
+            var field = AccessTools.Field(type, name);
+
+            if (field == null)
+                field = AccessTools.Field(type, "<" + name + ">k__BackingField");
+
+            if (field != null)
+            {
+                object converted = Convert.ChangeType(
+                    value,
+                    Nullable.GetUnderlyingType(field.FieldType)
+                    ?? field.FieldType);
+
+                field.SetValue(target, converted);
+                return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            _plugin?.Log.LogWarning(
+                $"Could not set {name}: {ex.GetType().Name}");
+        }
+
+        return false;
     }
 
     private static void LobbyUpdatePrefix(object __instance)
     {
         try
         {
-            // A new lobby resets the special post-exile permission.
-            _allowEndCriteriaAfterSoloExile = false;
-            _loggedSoloSuppression = false;
-            _loggedExileRelease = false;
-
             var property = AccessTools.Property(
                 __instance.GetType(),
                 "MinPlayers");
 
             if (property != null && property.CanWrite)
-            {
                 property.SetValue(__instance, 1);
-                return;
-            }
-
-            var field = AccessTools.Field(
-                __instance.GetType(),
-                "MinPlayers");
-
-            if (field != null)
-                field.SetValue(__instance, 1);
+            else
+                AccessTools.Field(
+                    __instance.GetType(),
+                    "MinPlayers")?.SetValue(__instance, 1);
         }
         catch (Exception ex)
         {
-            _plugin?.Log.LogWarning(
-                $"Could not update lobby minimum: {ex.GetType().Name}");
+            _plugin?.Log.LogWarning($"Lobby update: {ex.Message}");
         }
     }
 
-    // Called after the exile animation's WrapUp method.
-    // This allows the game's normal end checks to run after solo exile.
     private static void ExileWrapUpPostfix()
     {
         try
         {
-            if (!IsHostInStartedSoloMatch())
-                return;
-
-            _allowEndCriteriaAfterSoloExile = true;
-
-            if (!_loggedExileRelease)
-            {
-                _loggedExileRelease = true;
-
-                _plugin?.Log.LogInfo(
-                    "Solo exile completed. Normal end-criteria checks are now allowed.");
-            }
+            if (IsHostInStartedSoloMatch())
+                _allowEndCriteriaAfterSoloExile = true;
         }
         catch (Exception ex)
         {
-            _plugin?.Log.LogWarning(
-                $"Could not release end criteria after exile: {ex.GetType().Name}");
+            _plugin?.Log.LogWarning($"Exile postfix: {ex.Message}");
         }
     }
 
-    private static bool CheckEndCriteriaPrefix(MethodBase __originalMethod)
+    private static bool CheckEndCriteriaPrefix()
     {
         try
         {
             if (!IsHostInStartedSoloMatch())
                 return true;
 
-            // After the solo exile, let the game's original logic decide
-            // whether to show the normal game-over screen.
             if (_allowEndCriteriaAfterSoloExile)
                 return true;
 
             if (!_loggedSoloSuppression)
             {
                 _loggedSoloSuppression = true;
-
-                _plugin?.Log.LogWarning(
-                    $"Suppressed solo end criteria at " +
-                    $"{__originalMethod?.DeclaringType?.FullName}." +
-                    $"{__originalMethod?.Name}.");
+                _plugin?.Log.LogInfo("Solo end criteria temporarily suppressed.");
             }
 
             return false;
         }
-        catch (Exception ex)
+        catch
         {
-            _plugin?.Log.LogWarning(
-                $"End-criteria check failed open: {ex.GetType().Name}");
-
             return true;
         }
     }
@@ -314,19 +430,14 @@ public sealed class OnePlayerPlugin : BasePlugin
 
         object client = ReadStaticMember(clientType, "Instance");
 
-        if (client == null)
-            return false;
-
-        if (!ReadBool(client, "AmHost") ||
+        if (client == null ||
+            !ReadBool(client, "AmHost") ||
             !ReadBool(client, "IsGameStarted"))
             return false;
 
         object players = ReadStaticMember(
             playerType,
             "AllPlayerControls");
-
-        if (players == null)
-            return false;
 
         int? count = ReadCollectionCount(players);
 
@@ -342,29 +453,23 @@ public sealed class OnePlayerPlugin : BasePlugin
             if (property != null)
                 return property.GetValue(null);
 
-            var field = AccessTools.Field(type, name);
-
-            if (field != null)
-                return field.GetValue(null);
+            return AccessTools.Field(type, name)?.GetValue(null);
         }
-        catch { }
-
-        return null;
+        catch
+        {
+            return null;
+        }
     }
 
     private static bool ReadBool(object target, string name)
     {
         try
         {
-            var property = AccessTools.Property(
-                target.GetType(),
-                name);
+            var property = AccessTools.Property(target.GetType(), name);
 
             object value = property != null
                 ? property.GetValue(target)
-                : AccessTools.Field(
-                    target.GetType(),
-                    name)?.GetValue(target);
+                : AccessTools.Field(target.GetType(), name)?.GetValue(target);
 
             return value != null && Convert.ToBoolean(value);
         }
@@ -376,29 +481,22 @@ public sealed class OnePlayerPlugin : BasePlugin
 
     private static int? ReadCollectionCount(object collection)
     {
+        if (collection == null)
+            return null;
+
         try
         {
             Type type = collection.GetType();
 
-            var countProperty = AccessTools.Property(type, "Count");
+            var property = AccessTools.Property(type, "Count");
 
-            if (countProperty != null)
-                return Convert.ToInt32(countProperty.GetValue(collection));
+            if (property != null)
+                return Convert.ToInt32(property.GetValue(collection));
 
-            var countField = AccessTools.Field(type, "Count");
+            var field = AccessTools.Field(type, "Count");
 
-            if (countField != null)
-                return Convert.ToInt32(countField.GetValue(collection));
-
-            var lengthProperty = AccessTools.Property(type, "Length");
-
-            if (lengthProperty != null)
-                return Convert.ToInt32(lengthProperty.GetValue(collection));
-
-            var lengthField = AccessTools.Field(type, "Length");
-
-            if (lengthField != null)
-                return Convert.ToInt32(lengthField.GetValue(collection));
+            if (field != null)
+                return Convert.ToInt32(field.GetValue(collection));
 
             if (collection is ICollection systemCollection)
                 return systemCollection.Count;
@@ -407,7 +505,7 @@ public sealed class OnePlayerPlugin : BasePlugin
             {
                 int count = 0;
 
-                foreach (object ignored in enumerable)
+                foreach (object item in enumerable)
                     count++;
 
                 return count;
